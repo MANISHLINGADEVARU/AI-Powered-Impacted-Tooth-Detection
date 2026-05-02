@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NextGen Diagnostics | AI Impacted Molar Detection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.292.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <svg class="logo-icon" viewBox="0 0 24 24">
+        <defs>
+          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--primary)" />
+            <stop offset="100%" stop-color="var(--secondary)" />
+          </linearGradient>
+        </defs>
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+      </svg>
+      NextGen Diagnostics AI
+    </div>
+
+  </header>
+
+  <main>
+    <!-- Sidebar: Upload & History -->
+    <aside class="glass-panel upload-section">
+      <h2><i data-lucide="upload-cloud"></i> Upload Scan</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.4;">
+        Upload CBCT (DICOM/NIfTI zip) or Panoramic X-Ray images for AI analysis of Impacted Mandibular Third Molars.
+      </p>
+      
+      <input type="file" id="file-upload" accept="image/jpeg, image/png, application/zip" style="display: none;">
+      <div class="upload-area" id="drop-zone" onclick="document.getElementById('file-upload').click()">
+        <i data-lucide="file-image" class="upload-icon"></i>
+        <div>
+          <strong style="color: white;">Click to browse</strong> or drag & drop<br>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">DICOM, JPEG, PNG (Max 50MB)</span>
+        </div>
+      </div>
+      
+      <button class="btn-primary" id="analyze-btn" disabled>
+        Analyze with 3D CNN
+      </button>
+
+      <div class="recent-scans">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2><i data-lucide="history"></i> Recent Analyses</h2>
+          <button id="download-report-btn" class="btn-primary" style="padding: 4px 8px; font-size: 0.8rem; margin: 0; width: auto; background: rgba(255,255,255,0.1); border: 1px solid var(--border-color);" title="Download Daily Report">
+            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+          </button>
+        </div>
+        <p id="daily-count-text" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">0 analyses today</p>
+        <ul class="scan-list" id="recent-scans-list">
+          <!-- Populated dynamically by JS -->
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content: Analysis View -->
+    <section class="glass-panel analysis-section">
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state">
+        <i data-lucide="scan-line"></i>
+        <div>
+          <h3>No Active Scan</h3>
+          <p>Upload a radiographic image to begin AI automated diagnosis.</p>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loader-container" id="loader">
+        <div class="loader"></div>
+        <div class="loading-text">AI is running Convolutional Neural Networks...</div>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Extracting spatial context, orientation, and angulation...</p>
+      </div>
+
+      <!-- Results State -->
+      <div class="results-container" id="results">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <h2 style="font-size: 1.5rem;"><i data-lucide="activity" style="color: var(--primary)"></i> Diagnostic Report</h2>
+            <p style="color: var(--text-muted); margin-top: 5px;">AI Confidence Score: 98.4% (Threshold >90%)</p>
+          </div>
+          <button id="export-pdf-btn" class="btn-primary" style="width: auto; padding: 8px 16px; margin: 0; background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); color: white;">
+            <i data-lucide="download" style="display: inline; width: 16px; height: 16px; margin-bottom: -3px;"></i> Export PDF
+          </button>
+        </div>
+
+        <div class="image-viewer" id="image-viewer">
+          <img id="scanned-image" src="" alt="Uploaded X-Ray">
+          <div class="overlay-boxes" id="overlay-boxes">
+            <!-- Bounding boxes generated via JS -->
+          </div>
+        </div>
+
+        <h3><i data-lucide="list-checks" style="color: var(--primary); display: inline-block; width: 20px; vertical-align: middle;"></i> Pathological Findings</h3>
+        <div class="findings-grid" id="findings-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div style="background: rgba(255, 179, 0, 0.1); border-left: 4px solid var(--warning); padding: 15px; border-radius: 0 8px 8px 0; margin-top: 10px;">
+          <h4 style="color: var(--warning); display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <i data-lucide="alert-triangle" style="width: 18px;"></i> AI Clinical Alert
+          </h4>
+          <p style="font-size: 0.9rem; color: #ddd; line-height: 1.5;">
+            High risk of Inferior Alveolar Nerve (IAN) injury detected on <strong>Tooth 38</strong> due to roots penetrating the mandibular canal. 3D CBCT confirmation recommended prior to surgical extraction.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
